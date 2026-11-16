@@ -66,6 +66,53 @@ class DotfilesTests(unittest.TestCase):
         self.assertFalse((self.home / ".config/zed/themes/codex.json").exists())
         self.assertEqual((snapshot / "snapshot.json").stat().st_mode & 0o777, 0o600)
 
+    def test_opencode_plugin_is_appended_once_and_restored(self):
+        target = self.home / ".config/opencode/opencode.json"
+        target.parent.mkdir(parents=True)
+        original = '{"plugins":["existing-plugin"],"mcp":{"keep":{}}}'
+        target.write_text(original)
+        snapshot = self.quietly(dotfiles.install, self.home, apply=True)
+        self.quietly(dotfiles.install, self.home, apply=True)
+        config = json.loads(target.read_text())
+        self.assertEqual(config["plugins"], ["existing-plugin", "./plugins/codex-theme"])
+        self.assertEqual(config["mcp"], {"keep": {}})
+        self.quietly(dotfiles.restore, self.home, snapshot, apply=True)
+        self.assertEqual(target.read_text(), original)
+        self.assertFalse((self.home / ".config/opencode/themes/codex.json").exists())
+
+    def test_opencode_theme_maps_code_colors_and_keeps_plugin_in_sync(self):
+        repository = Path(__file__).parents[1]
+        theme = json.loads((repository / "opencode/desktop-codex.json").read_text())
+        source = json.loads((repository / "zed/reference/codex-source-palettes.json").read_text())
+        bundle = (repository / "opencode/desktop-plugin/gui-experimental.cjs").read_text()
+        embedded = bundle.split("const theme = ", 1)[1].split(";\nexports.default", 1)[0]
+        self.assertEqual(json.loads(embedded), theme)
+        wave = json.loads((repository / "wave/termthemes.json").read_text())
+        self.assertEqual(theme["dark"]["overrides"]["markdown-link"], wave["codex-dark"]["blue"])
+        for mode in ("light", "dark"):
+            syntax = source[mode]["syntax"]
+            overrides = theme[mode]["overrides"]
+            self.assertEqual(theme[mode]["v2Overrides"]["v2-text-text-code-path"], overrides["markdown-link"])
+            self.assertEqual(overrides["syntax-primitive"], syntax["function"])
+            self.assertEqual(overrides["syntax-constant"], syntax["number"])
+            self.assertEqual(overrides["syntax-variable"], syntax["variable"])
+
+    def test_full_shell_install_replaces_standalone_opencode_hook(self):
+        begin = "# BEGIN DOTFILES OPENCODE TERMINAL"
+        end = "# END DOTFILES OPENCODE TERMINAL"
+        self.zsh.write_text(self.original + f'\n{begin}\nsource "$HOME/.config/dotfiles/opencode-terminal.zsh"\n{end}\n')
+        self.quietly(dotfiles.install, self.home, apply=True)
+        shell = self.zsh.read_text()
+        self.assertNotIn(begin, shell)
+        self.assertEqual(shell.count(dotfiles.BEGIN), 1)
+        prompt = (self.home / ".config/dotfiles/zsh.zsh").read_text()
+        self.assertIn('source "$HOME/.config/dotfiles/opencode-terminal.zsh"', prompt)
+
+    def test_full_shell_install_rejects_incomplete_opencode_hook(self):
+        self.zsh.write_text(self.original + "\n# BEGIN DOTFILES OPENCODE TERMINAL\n")
+        with self.assertRaises(ValueError):
+            self.quietly(dotfiles.install, self.home, apply=True)
+
     def test_invalid_existing_config_aborts_before_any_write(self):
         settings = self.home / ".config/zed/settings.json"
         settings.write_text("invalid JSON")

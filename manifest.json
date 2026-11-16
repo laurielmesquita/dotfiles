@@ -67,12 +67,42 @@
     {
       "source": "macos/wave-theme-sync/main.swift",
       "target": ".config/waveterm/system-theme-sync/main.swift"
+    },
+    {
+      "source": "opencode/themes/codex.json",
+      "target": ".config/opencode/themes/codex.json"
+    },
+    {
+      "source": "opencode/cli.json",
+      "target": ".config/opencode/cli.json",
+      "merge": true
+    },
+    {
+      "source": "opencode/desktop-plugin/package.json",
+      "target": ".config/opencode/plugins/codex-theme/package.json"
+    },
+    {
+      "source": "opencode/desktop-plugin/gui-experimental.cjs",
+      "target": ".config/opencode/plugins/codex-theme/gui-experimental.cjs"
+    },
+    {
+      "source": "opencode/plugin-settings.json",
+      "target": ".config/opencode/opencode.json",
+      "merge": true,
+      "append_keys": [
+        "plugins"
+      ]
+    },
+    {
+      "source": "opencode/terminal-palette.zsh",
+      "target": ".config/dotfiles/opencode-terminal.zsh"
     }
   ],
   "versions_observed": {
     "Wave": "0.14.5",
     "Zed": "1.25.3",
-    "Codex": "26.1021.31345"
+    "Codex": "26.1021.31345",
+    "OpenCode": "2.3.0"
   },
   "readme_template": "Space Square/03-Internal Projects/ss-engineering/readme-template/README.md",
   "scope": "Personal appearance configuration; no credentials, histories or app sessions"

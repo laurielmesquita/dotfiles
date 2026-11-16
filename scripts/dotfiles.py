@@ -109,7 +109,10 @@ def atomic_write(path, data, mode=None):
 
 
 def targets():
-    return [entry["target"] for entry in MANIFEST["settings"] + MANIFEST["files"]] + [".zshrc", AGENT, BINARY]
+    ide = ".antigravity-ide/extensions/dotfiles.codex-theme-1.0.0"
+    ide_targets = ["Library/Application Support/Antigravity IDE/User/settings.json", ".antigravity-ide/extensions/extensions.json"]
+    ide_targets += [f"{ide}/{name}" for name in ("package.json", ".vsixmanifest", "themes/codex-light.json", "themes/codex-dark.json")]
+    return [entry["target"] for entry in MANIFEST["settings"] + MANIFEST["files"]] + [".zshrc", AGENT, BINARY] + ide_targets
 
 
 def backup(home, paths=None):
@@ -131,6 +134,14 @@ def backup(home, paths=None):
 
 
 def zsh_config(text):
+    # Replace the standalone OpenCode hook when installing the full managed shell block.
+    standalone_begin = "# BEGIN DOTFILES OPENCODE TERMINAL"
+    standalone_end = "# END DOTFILES OPENCODE TERMINAL"
+    if standalone_begin in text or standalone_end in text:
+        pattern = re.escape(standalone_begin) + r"\n.*?" + re.escape(standalone_end) + r"\n?"
+        text, count = re.subn(pattern, "", text, flags=re.S)
+        if count != 1 or standalone_begin in text or standalone_end in text:
+            raise ValueError("Ambiguous managed OpenCode terminal block")
     block = f'{BEGIN}\nsource "$HOME/.config/dotfiles/zsh.zsh"\n{END}\n'
     if BEGIN in text or END in text:
         pattern = re.escape(BEGIN) + r"\n.*?" + re.escape(END) + r"\n?"
@@ -155,7 +166,13 @@ def plan(home):
         data = source.read_bytes()
         if entry in MANIFEST["settings"] or entry.get("merge"):
             existing = jsonc(target.read_text()) if target.exists() else {}
-            data = encode(merge(existing, jsonc(data.decode())))
+            wanted = jsonc(data.decode())
+            for key in entry.get("append_keys", []):
+                previous = existing.get(key, [])
+                if not isinstance(previous, list) or not isinstance(wanted.get(key), list):
+                    raise ValueError(f"Expected list for {key} in {target}")
+                wanted[key] = previous + [item for item in wanted[key] if item not in previous]
+            data = encode(merge(existing, wanted))
         result[entry["target"]] = data
     zsh = safe_path(home, ".zshrc")
     result[".zshrc"] = zsh_config(zsh.read_text() if zsh.exists() else "").encode()

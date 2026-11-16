@@ -14,3 +14,5 @@ ZSH_HIGHLIGHT_STYLES[double-quoted-argument]='fg=magenta'
 ZSH_HIGHLIGHT_STYLES[path]='fg=cyan,underline'
 ZSH_HIGHLIGHT_STYLES[unknown-token]='fg=red,bold'
 ZSH_HIGHLIGHT_STYLES[reserved-word]='fg=yellow,bold'
+
+source "$HOME/.config/dotfiles/opencode-terminal.zsh"

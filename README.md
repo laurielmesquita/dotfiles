@@ -35,6 +35,7 @@
 - [Zsh](https://zsh.sourceforge.io/Doc/) e [Oh My Zsh](https://ohmyz.sh/): prompt `robbyrussell`, nome da pasta, branch e indicador de alterações do Git.
 - [Wave Terminal](https://docs.waveterm.dev/customization): paletas ANSI Codex Light e Codex Dark.
 - [Zed](https://zed.dev/docs/themes): temas completos para interface, edição de código e terminal integrado.
+- [OpenCode](https://opencode.ai/docs/themes/): tema Codex claro e escuro para CLI e plugin de tema do aplicativo gráfico.
 - [Fira Code](https://github.com/tonsky/FiraCode): fonte de programação, em tamanho 14; ligaduras habilitadas no Zed.
 - JSON/JSONC e Property Lists: configurações dos aplicativos e definição do LaunchAgent do macOS.
 
@@ -52,8 +53,12 @@ dotfiles/
 │   ├── settings.json            # Preferências selecionadas do editor
 │   ├── themes/codex.json        # Codex Light e Codex Dark completos
 │   └── reference/               # Cores de origem extraídas do Codex
+├── opencode/                    # Tema, plugin gráfico e paleta do terminal
+├── antigravity-ide/             # Extensão local Codex para o Antigravity IDE
 ├── macos/wave-theme-sync/       # Swift e template do LaunchAgent
-├── scripts/dotfiles.py          # CLI de captura, backup e restauração
+├── scripts/
+│   ├── dotfiles.py              # CLI de captura, backup e restauração
+│   └── install-antigravity-theme.py # Instalador da extensão do IDE
 ├── tests/                       # Testes em HOME temporário
 ├── docs/VERIFICATION.md         # Evidências e limitações conhecidas
 └── manifest.json                # Arquivos, destinos e campos permitidos
@@ -66,6 +71,7 @@ dotfiles/
 - **Aparência automática no Wave:** um LaunchAgent local recebe `AppleInterfaceThemeChangedNotification` e altera somente `term:theme`. Não usa polling nem rede. A interface externa do Wave tem comportamento próprio; blocos com tema fixo precisam selecionar a opção padrão/herdada.
 - **Zed:** temas claro e escuro completos, seguindo o sistema, com 130 propriedades e 72 categorias de sintaxe por variante. As principais cores de código correspondem aos arquivos de origem do Codex; menus, diagnósticos, Git e busca recebem adaptações da mesma paleta.
 - **Ligaduras:** habilitadas no editor e no terminal do Zed. O Wave 0.14.5 não oferece a configuração equivalente verificada neste ambiente.
+- **Antigravity IDE:** Codex Light e Codex Dark instalados como extensão local; a seleção ativa de cada modo é preferência do usuário dentro do aplicativo. O tema Codex permanece restrito ao IDE: a tentativa anterior de aproximar o aplicativo separado Antigravity foi removida em 16/11/2026 e ele voltou aos presets originais.
 
 ### O que entra no backup
 
@@ -125,6 +131,12 @@ O instalador adiciona ao `.zshrc` um bloco identificado antes do carregamento do
 
 Abra novos terminais após aplicar. No Zed, confira `Codex Light` e `Codex Dark` no seletor de temas e o modo `system`. No Wave, remova seleções manuais de tema dos blocos que devem acompanhar o sistema.
 
+### OpenCode
+
+A instalação inclui `codex` na CLI com modo `system` e registra o plugin gráfico local `codex-theme`. No aplicativo gráfico, selecione **Codex** em Settings → Appearance → Theme e use o modo que acompanha o sistema. A CLI acompanha a aparência detectada pelo terminal. O OpenCode 2.3.0 aplica ao terminal gráfico o fundo, texto, cursor e seleção derivados do tema; sua API de tema não oferece a paleta ANSI completa para esse terminal.
+
+O ajuste do terminal integrado configura os índices ANSI azul e ciano para `#339cff` apenas em shells iniciados pelo OpenCode. O hook é carregado pelo Zsh e reaplicado ao voltar ao prompt, inclusive após mudança de modo.
+
 ### Atualizar a cópia versionada
 
 ```bash
@@ -178,3 +190,11 @@ Repositório público de configurações pessoais. Nenhuma licença de redistrib
 <p align="center">
   <img alt="May the Code Review be with you" src=".gitimg/code_review.png" />
 </p>
+
+### Antigravity IDE
+
+O diretório `antigravity-ide/` contém a extensão local com as variantes Codex Light e Codex Dark. Para registrá-la no Antigravity IDE, primeiro execute `/usr/bin/python3 scripts/install-antigravity-theme.py` para visualizar a operação e acrescente `--apply` para instalar. O instalador cria um backup, usa o instalador de extensões do IDE e mescla apenas as preferências de tema. A configuração solicita a alternância de acordo com a aparência do sistema. A extensão Dracula Pro continua instalada.
+
+O backup pode ser inspecionado e restaurado com `scripts/dotfiles.py restore --snapshot CAMINHO` e, após a revisão, `--apply`. O registro de extensões é restaurado integralmente: revise eventuais instalações feitas depois do backup antes de aplicá-lo. O instalador específico registra a extensão no IDE sem substituir as demais extensões. A aplicação separada chamada Antigravity tem mecanismo de aparência próprio e não é configurada por esta extensão.
+
+O aplicativo separado Antigravity foi devolvido ao estado original do sistema. A aproximação tentada ali — três campos de cor no Settings e um `<style>` injetado via CDP — foi removida em 16/11/2026: os arquivos `scripts/antigravity-blue.py`, `tests/test_antigravity_blue.py` e `antigravity/codex-colors.json` foram apagados e as preferências do aplicativo voltaram a Default Light e Default Dark pelo próprio botão "Reset to preset". Detalhes e evidências em [VERIFICATION](docs/VERIFICATION.md).
