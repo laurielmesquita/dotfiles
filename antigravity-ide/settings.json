@@ -1,0 +1,6 @@
+{
+  "window.autoDetectColorScheme": true,
+  "workbench.preferredDarkColorTheme": "Codex Dark",
+  "workbench.preferredLightColorTheme": "Codex Light",
+  "workbench.colorTheme": "Codex Dark"
+}

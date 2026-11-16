@@ -1,0 +1,26 @@
+{
+  "name": "codex-theme",
+  "displayName": "Codex Themes",
+  "publisher": "dotfiles",
+  "version": "1.0.0",
+  "engines": {
+    "vscode": "^1.85.0"
+  },
+  "categories": [
+    "Themes"
+  ],
+  "contributes": {
+    "themes": [
+      {
+        "label": "Codex Light",
+        "uiTheme": "vs",
+        "path": "./themes/codex-light.json"
+      },
+      {
+        "label": "Codex Dark",
+        "uiTheme": "vs-dark",
+        "path": "./themes/codex-dark.json"
+      }
+    ]
+  }
+}
