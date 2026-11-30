@@ -104,6 +104,6 @@
     "Codex": "26.1021.31345",
     "OpenCode": "2.3.0"
   },
-  "readme_template": "Space Square/03-Internal Projects/ss-engineering/readme-template/README.md",
+  "readme_template": "Tech Hub/Engineering Playbook/templates/README.template.md",
   "scope": "Personal appearance configuration; no credentials, histories or app sessions"
 }

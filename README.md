@@ -21,6 +21,28 @@
 
 <p align="center">Configurações pessoais de desenvolvimento, com histórico, backup e restauração.</p>
 
+## Current Status
+
+- **Data:** 2026-11-27
+- **Estado atual:** repositório de configurações pessoais para Zsh, Wave, Zed, OpenCode e Antigravity IDE. Na inspeção, a branch `main` estava dois commits à frente de `origin/main`; as alterações desta padronização documental ainda estão locais.
+- **Evidência:** arquivos e manifesto presentes no disco; `git status -sb` indicou `## main...origin/main [ahead 2]` antes desta edição. Em 27/11/2026, `python3 scripts/dotfiles.py check` passou e os 13 testes passaram; validações visuais permanecem fora desses resultados.
+- **Bloqueio / Pendência:** confirmação visual no Wave, Zed, Antigravity IDE e OpenCode e alternância de aparência em sessões abertas seguem pendentes conforme [docs/VERIFICATION.md](docs/VERIFICATION.md). A eficácia visual de `term:disablewebgl` também não está confirmada.
+- **Próxima ação:** conferir visualmente as pendências documentadas nos aplicativos e registrar o resultado em [docs/VERIFICATION.md](docs/VERIFICATION.md).
+
+### Mapa rápido
+
+| Caminho | Conteúdo |
+|---|---|
+| [`zsh/`](zsh/) | Prompt e hook de paleta do terminal integrado do OpenCode |
+| [`wave/`](wave/) | Preferências de aparência e paletas ANSI Codex Light/Dark |
+| [`zed/`](zed/) | Preferências, temas e referências de cor |
+| [`opencode/`](opencode/) | Temas CLI/desktop, plugin gráfico e paleta do terminal |
+| [`antigravity-ide/`](antigravity-ide/) | Extensão local de tema para Antigravity IDE |
+| [`macos/wave-theme-sync/`](macos/wave-theme-sync/) | Auxiliar Swift e template do LaunchAgent do Wave |
+| [`scripts/`](scripts/) | CLI de captura/backup/restauração e instalador do tema IDE |
+| [`tests/`](tests/) | Testes com HOME temporário |
+| [`manifest.json`](manifest.json), [`docs/VERIFICATION.md`](docs/VERIFICATION.md), [`docs/SECURITY.md`](docs/SECURITY.md) | Escopo gerenciado, evidências/limites e cuidados de publicação |
+
 <p align="center">
   <img alt="dotfiles: Seu ambiente. Do seu jeito. — hero com símbolo azul e componentes Zsh, Wave e Zed" src=".gitimg/hero.png" width="100%" />
 </p>
